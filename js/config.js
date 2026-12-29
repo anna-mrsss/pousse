@@ -6,8 +6,10 @@
    où aller. Ce sont les règles (regles-firestore.txt) qui protègent les données.
    ===================================================================== */
 const FIREBASE = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: ''
+  apiKey: "AIzaSyAOCVDNVIBONSLfYtq-GKnBG0Gh-tEp270",
+  authDomain: "pousse-f54fb.firebaseapp.com",
+  projectId: "pousse-f54fb",
+  storageBucket: "pousse-f54fb.firebasestorage.app",
+  messagingSenderId: "622545204365",
+  appId: "1:622545204365:web:6454398f5dfc441b281ec4"
 };
