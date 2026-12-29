@@ -45,6 +45,8 @@ function vueJardins() {
 }
 
 // ---------------------------------------------------------------- Un jardin
+// Les boutons pour choisir une matière. « bouton » fabrique un bouton ou un lien selon l'écran.
+const choixMatiere = (j, choisie, bouton) => j.matieres.length < 2 ? '' : `<div class="puces defile" role="group" aria-label="Choisir la matière">${j.matieres.map((m, i) => bouton(m, i, `class="puce${i === choisie ? ' oui' : ''}"`, point(m.c) + propre(m.nom))).join('')}</div>`;
 function vueJardin(id) {
   const j = jardinDe(id);
   if (!j) return vueJardins();
@@ -63,6 +65,8 @@ function vueJardin(id) {
     panneau = `<h2>${b[1]}</h2><p>${etat.bouge ? "Touche l'endroit où tu veux le poser." : 'Il vient de la boutique.'}</p>
       <div class="ligne"><button class="btn doux pousse" data-act="bouger">${etat.bouge ? "C'est bien là" : 'Déplacer'}</button><button class="btn doux pousse" data-act="rendre">Rendre (+${a.prix})</button></div>`;
   }
+  // En haut du panneau : toutes les matières du jardin, pour passer de l'une à l'autre
+  if (!etat.bouge) panneau = choixMatiere(j, c && c.type === 'arbre' ? c.i : -1, (m, i, classe, texte) => `<button ${classe} data-act="choisir" data-type="arbre" data-i="${i}">${texte}</button>`) + panneau;
   return `<div class="vue${etat.bouge ? ' bouge' : ''}"><div class="cadre"><div class="scene">${sceneJardin(j, g, c)}</div></div>
     <div class="interface"><header><div class="entete"><a class="pilule" href="#jardins">Mes jardins</a><button class="pilule" data-act="modifier-jardin" data-j="${j.id}">Modifier</button></div>
     <div class="titre-scene"><h1>${propre(j.nom)}</h1><p>${g.saison}, ${duree(secondes({ j: j.id }))} de travail</p></div></header>
@@ -77,7 +81,7 @@ function vueRevision(jid, mid) {
   return `<div class="vue"><div class="cadre"><div class="scene"><img class="fond" src="img/pre.webp" alt=""><div id="arbre"></div></div></div>
     <div class="interface"><header><div class="entete"><a class="pilule" href="#jardin-${jid}">Jardin</a><div class="ligne"><button class="icone-btn" data-act="personnaliser" aria-label="Personnaliser le chrono">${ic('palette')}</button><button class="icone-btn" data-act="concentration" aria-label="Mode concentration, plein écran">${ic('plein')}</button></div></div>
     <div class="chrono">${chronoRond()}<div class="temps"><div class="chiffres" data-chiffres></div><div data-phase></div></div></div></header>
-    <div class="panneau"><div class="ligne">${point(m.c)}<h2 class="pousse">${propre(m.nom)}</h2><small>${ARBRES[hasard.espece(j.n, m.p)][0]}</small></div><p id="suite"></p>
+    <div class="panneau">${moi ? '' : choixMatiere(j, j.matieres.indexOf(m), (x, i, classe, texte) => `<a ${classe} href="#revision-${jid}-${x.id}">${texte}</a>`)}<div class="ligne">${point(m.c)}<h2 class="pousse">${propre(m.nom)}</h2><small>${ARBRES[hasard.espece(j.n, m.p)][0]}</small></div><p id="suite"></p>
     ${moi ? '' : `<div class="puces"><button class="puce${libre ? ' oui' : ''}" data-act="mode" data-v="libre">Libre</button><button class="puce${libre ? '' : ' oui'}" data-act="mode" data-v="pauses">25 min / 5 min</button></div>`}
     <div class="ligne"><button class="btn pousse" data-act="go" data-j="${jid}" data-m="${mid}">${moi ? (D.encours.depart ? 'Pause' : 'Reprendre') : 'Démarrer'}</button>${moi ? '<button class="btn doux pousse" data-act="terminer">Terminer</button>' : ''}</div></div></div></div>`;
 }

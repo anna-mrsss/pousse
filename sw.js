@@ -2,7 +2,7 @@
    sw.js : garde une copie de l'app sur l'appareil, pour l'ouvrir sans
    internet. Quand on change l'app, il faut augmenter le numéro VERSION.
    ===================================================================== */
-const VERSION = 'pousse-2';
+const VERSION = 'pousse-3';
 const FICHIERS = [
   './',
   'index.html',
@@ -97,5 +97,5 @@ self.addEventListener('fetch', (e) => {
   // Les images : la copie d'abord (plus rapide). Le code : internet d'abord (toujours à jour).
   e.respondWith(image
     ? caches.match(e.request).then((r) => r || fetch(e.request))
-    : fetch(e.request).then((r) => { const c = r.clone(); if (r.ok) caches.open(VERSION).then((k) => k.put(e.request, c)); return r; }).catch(() => caches.match(e.request).then((r) => r || caches.match('index.html'))));
+    : fetch(e.request, { cache: 'no-cache' }).then((r) => { const c = r.clone(); if (r.ok) caches.open(VERSION).then((k) => k.put(e.request, c)); return r; }).catch(() => caches.match(e.request).then((r) => r || caches.match('index.html'))));
 });

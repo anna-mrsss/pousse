@@ -30,6 +30,8 @@ function ajuster() {
     s.dataset.k = k;
   });
   arbreVu = '';
+  // La matière choisie reste visible quand la liste défile
+  document.querySelectorAll('.defile .oui').forEach((e) => { e.parentElement.scrollLeft = e.offsetLeft - e.parentElement.offsetLeft - 40; });
 }
 // Redessine quand des nouvelles arrivent d'internet, sauf si on est en train d'écrire
 function rafraichirDoux() {
@@ -192,7 +194,7 @@ const actions = {
     if (D.encours && D.encours.j === f.id) D.encours = null;
     sauver(); ouvrir(null); location.hash = 'jardins'; afficher();
   },
-  choisir(d) { etat.choix = { type: d.type, i: Number(d.i) }; afficher(); },
+  choisir(d) { etat.choix = { type: d.type, i: Number(d.i) }; etat.bouge = false; afficher(); },
   bouger() { etat.bouge = !etat.bouge; afficher(); },
   sol(d, e) {
     if (!etat.bouge) return;

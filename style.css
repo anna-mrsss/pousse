@@ -38,6 +38,10 @@ small { font-size: 14px; color: var(--gris); }
 .pilule { min-height: 44px; padding: 0 18px; border-radius: 22px 25px 20px 24px; background: #fffdf8; color: var(--encre); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
 .puces { display: flex; flex-wrap: wrap; gap: 8px; }
 .puce { min-height: 44px; padding: 4px 14px; border: 2px solid #ded5e2; border-radius: 22px 20px 24px 21px; background: #fff; display: inline-flex; align-items: center; gap: 8px; }
+/* La liste des matières : elle défile sur téléphone, passe à la ligne sur ordinateur */
+.defile { flex-wrap: nowrap; overflow-x: auto; margin: 0 -18px; padding: 0 18px; scrollbar-width: none; }
+.defile::-webkit-scrollbar { display: none; }
+.defile .puce { flex: none; color: inherit; text-decoration: none; }
 .puce.oui { border-color: var(--encre); background: var(--rose-clair); }
 .point { width: 14px; height: 14px; border-radius: 50%; flex: none; }
 .icone-btn { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--vert-clair); display: inline-flex; align-items: center; justify-content: center; }
@@ -171,6 +175,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
   .cadre { position: relative; inset: auto; flex: none; height: min(844px, calc(100dvh - 48px)); aspect-ratio: 390 / 844; border-radius: 40px 46px 38px 48px; }
   .interface, .avec-menu .interface { position: static; flex: 0 1 400px; justify-content: center; gap: 24px; padding: 0; }
   .titre-scene { text-align: left; margin-top: 18px; }
+  .defile { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
   .panneau { background: #fff; border: 2px solid var(--trait); }
   .interface .pilule { background: var(--vert-clair); }
   .blanc { color: inherit; }
