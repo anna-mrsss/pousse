@@ -1,0 +1,60 @@
+rules_version = '2';
+// Qui a le droit de lire et d'écrire quoi. À coller dans Firebase :
+// Firestore, onglet « Rules » (ou « Règles »), puis « Publish ».
+service cloud.firestore {
+  match /databases/{base}/documents {
+    function connecte() { return request.auth != null; }
+    function moi(uid) { return connecte() && request.auth.uid == uid; }
+    // Le lien entre deux personnes s'appelle toujours « petit_grand »
+    function paire(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function amis(uid) {
+      return connecte() && get(/databases/$(base)/documents/liens/$(paire(request.auth.uid, uid))).data.etat == 'ami';
+    }
+
+    // Toutes mes données : moi seule
+    match /comptes/{uid} {
+      allow read, delete: if moi(uid);
+      allow create, update: if moi(uid)
+        && request.resource.data.keys().hasOnly(['json', 'maj'])
+        && request.resource.data.json is string && request.resource.data.json.size() < 950000;
+    }
+    // Ce que je partage : moi, et mes amis acceptés
+    match /profils/{uid} {
+      allow get: if moi(uid) || amis(uid);
+      allow create, update: if moi(uid)
+        && request.resource.data.keys().hasOnly(['pseudo', 'json'])
+        && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 24
+        && request.resource.data.json is string && request.resource.data.json.size() < 200000;
+      allow delete: if moi(uid);
+    }
+    // Les codes d'ami : on peut chercher UN code, jamais voir la liste
+    match /codes/{code} {
+      allow get: if connecte();
+      allow create: if connecte() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'pseudo'])
+        && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 24;
+      allow update: if connecte() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'pseudo'])
+        && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 24;
+      allow delete: if connecte() && resource.data.uid == request.auth.uid;
+    }
+    // Les demandes d'ami et les amitiés
+    match /liens/{id} {
+      allow read, delete: if connecte() && request.auth.uid in resource.data.membres;
+      // Je peux seulement demander, pas décider à la place de l'autre
+      allow create: if connecte() && request.resource.data.de == request.auth.uid
+        && request.resource.data.vers is string && request.resource.data.vers != request.auth.uid
+        && id == paire(request.resource.data.de, request.resource.data.vers)
+        && request.resource.data.membres.size() == 2
+        && request.resource.data.membres.hasAll([request.resource.data.de, request.resource.data.vers])
+        && request.resource.data.etat == 'demande'
+        && request.resource.data.keys().hasOnly(['membres', 'de', 'vers', 'etat', 'nomDe', 'nomVers'])
+        && request.resource.data.nomDe is string && request.resource.data.nomDe.size() <= 24
+        && request.resource.data.nomVers is string && request.resource.data.nomVers.size() <= 24;
+      // Seule la personne invitée peut accepter
+      allow update: if connecte() && resource.data.vers == request.auth.uid && resource.data.etat == 'demande'
+        && request.resource.data.etat == 'ami'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['etat']);
+    }
+  }
+}
